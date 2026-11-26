@@ -1,0 +1,45 @@
+# SpikeFree main method: binary residual blocks (inhibitory merge iand), T=1, distilled from a full-precision ANN
+# teacher with the same backbone on the unlabeled pixels of each crop.
+# Override per run:
+#   python -m spikefree.run --config configs/main.yaml --set dataset=WHLK seed=0
+#
+# method:
+#   spikefree        SNN student + ANN teacher distillation (main method with shortcut iand, T 1)
+#   spikefree_nokd   same SNN without distillation (also reachable as ablation=no_kd)
+#   ann              reference ANN, same backbone, full precision (needs shortcut=membrane)
+#   ann_selfkd       reference ANN distilled from an ANN teacher (needs shortcut=membrane)
+#   ann_a1 / ann_a2 / ann_a4   k-bit activation ANNs (PACT QAT), distilled (need shortcut=membrane)
+#   ann_a1r          1-bit ANN initialized from the trained teacher, ApproxSign gradient (needs shortcut=membrane)
+#   spikefree_patch / ann_patch   same backbone trained and run patch by patch (no distillation)
+# shortcut: iand | or (binary residual blocks, SNN only) | membrane (real-valued residual stream) | spike
+# neuron:   lif | pact1 (PACT 1-bit unit, only with shortcut or / iand at T 1)
+# ablation: none | no_box | spike_shortcut | no_kd | kd_labeled_only | kd_unlabeled_matched | depth0 | depth1 | depth2
+#           (spike_shortcut needs shortcut=membrane on the command line)
+exp: main
+dataset: PU              # WHLK | WHHC | HU | PU | IP | SA
+method: spikefree
+shortcut: iand
+neuron: lif
+T: 1                     # recorded as 1 for ANN methods
+split: random            # random | official (HU only; official => strictly inductive protocol)
+n_per_class: 30          # training pixels per class (random split; at most half of a class)
+seed: 0
+kd: 1.0                  # distillation weight lambda
+tau: 2.0                 # distillation temperature
+inductive: auto          # derived from split
+ablation: none
+kd_mask: keep            # set by the kd_* ablations
+iters: 1500
+bs: 32
+lr: 0.001
+crop: 64
+jitter: 16
+D: 64
+depth: 4
+pool: 11                 # box head size (0 = no box head)
+tile: 0                  # 0 = one whole-scene forward; else tile size in pixels
+halo: 32                 # must be >= receptive-field radius (10 for the default model)
+calib_crops: 4           # crops used to calibrate the int8 post-training quantization
+data_root: data
+out_root: outputs
+save_pred: false         # true stores the full-scene fp32 class map in the JSON

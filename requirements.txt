@@ -1,0 +1,12 @@
+# Tested versions (Python 3.8). Install torch first:
+#   pip install torch==2.1.2 --index-url https://download.pytorch.org/whl/cu118
+torch==2.1.2
+numpy==1.24.4
+scipy==1.10.1
+scikit-learn==0.24.2
+h5py==3.10.0
+PyYAML==6.0
+# tests
+pytest==7.2.0
+# optional: only to profile spikingjelly neurons in your own patch-wise models (two tests skip without it)
+# spikingjelly==0.0.0.0.14
